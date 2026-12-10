@@ -1,0 +1,57 @@
+name: Update Taiwan closing prices
+
+on:
+  schedule:
+    - cron: '30 9 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Keep previous public prices for change detection
+        run: |
+          mkdir -p data site/data
+          curl --fail --silent --show-error https://jr37222485-del.github.io/my---finance/data/market-prices.json --output data/market-prices.json || true
+          if [ ! -s data/market-prices.json ]; then echo '{"date":null,"prices":[]}' > data/market-prices.json; fi
+          sha256sum data/market-prices.json | cut -d ' ' -f1 > /tmp/quotes-before.sha
+      - name: Fetch official daily closing prices
+        run: node scripts/update-market-prices.mjs
+      - name: Detect quote changes
+        id: changed
+        run: |
+          sha256sum data/market-prices.json | cut -d ' ' -f1 > /tmp/quotes-after.sha
+          if cmp -s /tmp/quotes-before.sha /tmp/quotes-after.sha; then echo "value=false" >> "$GITHUB_OUTPUT"; else echo "value=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Enable GitHub Pages
+        if: steps.changed.outputs.value == 'true'
+        uses: actions/configure-pages@v5
+      - name: Prepare site files
+        if: steps.changed.outputs.value == 'true'
+        run: |
+          cp index.html app.js finance-core.js style.css firebase-config.js manifest.webmanifest service-worker.js icon.svg site/
+          cp data/market-prices.json site/data/
+      - name: Upload Pages artifact
+        if: steps.changed.outputs.value == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy GitHub Pages
+        if: steps.changed.outputs.value == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -25,10 +25,14 @@ jobs:
         uses: actions/checkout@v4
       - name: Enable GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Keep latest public prices when rebuilding the app
+        run: |
+          mkdir -p data site/data
+          curl --fail --silent --show-error https://jr37222485-del.github.io/my---finance/data/market-prices.json --output data/market-prices.json || echo '{"date":null,"prices":[]}' > data/market-prices.json
       - name: Prepare site files
         run: |
-          mkdir site
-          cp index.html app.js style.css firebase-config.js site/
+          cp index.html app.js finance-core.js style.css firebase-config.js manifest.webmanifest service-worker.js icon.svg site/
+          cp data/market-prices.json site/data/
       - name: Upload site files
         uses: actions/upload-pages-artifact@v3
         with:

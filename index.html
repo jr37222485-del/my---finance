@@ -1,5 +1,76 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10231e"><title>拾光理財｜個人財務管理</title><link rel="stylesheet" href="./style.css"><script src="./firebase-config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script></head>
-<body><div id="toast" class="toast"></div><section id="auth" class="auth"><div class="auth-card"><div class="logo">✦ 拾光理財</div><span class="kicker">YOUR FINANCIAL STORY</span><h1>把每一份努力<br>都看得更清楚。</h1><p>收支、資產與目標，一處掌握。</p><form id="login"><input id="email" type="email" placeholder="電子郵件" required><input id="password" type="password" placeholder="密碼（至少 6 碼）" minlength="6" required><button class="primary">登入</button></form><div class="auth-row"><button id="register">建立帳戶</button><button id="google">Google 登入</button></div><small>登入後，資料會存放在你的個人帳戶。</small></div></section>
-<div id="shell" class="shell hidden"><aside class="sidebar"><div class="logo">✦ 拾光理財</div><div class="kicker">WORKSPACE</div><nav id="nav"><button data-page="dashboard" class="active">◫　總覽</button><button data-page="transactions">↕　收支紀錄</button><button data-page="assets">◈　資產管理</button><button data-page="liabilities">▤　負債管理</button><button data-page="investments">⌁　投資組合</button><button data-page="budgets">◷　預算規劃</button><button data-page="goals">◎　儲蓄目標</button><button data-page="analysis">▥　財務分析</button><button data-page="settings">⚙　設定與匯出</button></nav><div class="account"><span id="user">使用者</span><button id="logout">登出</button></div></aside><main><header><button id="mobileMenu">☰</button><span>我的空間　/　<b id="title">總覽</b></span><button class="primary" id="add">＋ 新增紀錄</button></header><section id="content"></section></main></div>
-<dialog id="record"><form id="entry"><div class="dialog-head"><div><span class="kicker">FINANCIAL ENTRY</span><h2 id="formTitle">新增紀錄</h2></div><button type="button" class="close" data-close>×</button></div><div id="fields" class="fields"></div><footer><button type="button" class="secondary" data-close>取消</button><button class="primary">儲存</button></footer></form></dialog><dialog id="confirm"><p>確定要刪除這筆資料？此動作無法復原。</p><footer><button data-close class="secondary">取消</button><button id="delete" class="primary">刪除</button></footer></dialog><script src="./app.js"></script></body></html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10231e">
+  <meta name="description" content="隱私優先的個人資產與財務管理工具。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>拾光理財｜個人資產管理</title>
+  <script src="./firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="auth" class="auth">
+    <div class="auth-card">
+      <div class="logo">✦ 拾光理財</div>
+      <span class="kicker">PRIVATE FINANCIAL WORKSPACE</span>
+      <h1>一頁看清<br>自己的財務全貌。</h1>
+      <p>快速記帳、掌握資產配置，投資績效由交易紀錄計算。</p>
+      <p class="privacy-copy">登入會使用 Google 帳號識別資料；你輸入的財務紀錄用於個人財務管理，儲存在 Firebase 個人帳戶資料區，提供匯出與刪除功能。本站不處理金流、不要求網銀或券商密碼，也不提供投資建議。</p>
+      <label class="checkline privacy-consent"><input id="privacyConsent" type="checkbox">我已閱讀並同意上述個人資料蒐集與使用說明</label>
+      <button id="google" class="primary auth-google" disabled>使用 Google 帳號登入</button>
+      <small>正式網站：jr37222485-del.github.io/my---finance</small>
+    </div>
+  </section>
+
+  <div id="shell" class="shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="logo">✦ 拾光理財</div>
+      <div class="kicker">PRIVATE WORKSPACE</div>
+      <nav id="nav" aria-label="主要導覽">
+        <button data-page="dashboard" class="active">⌂　首頁</button>
+        <button data-page="transactions">↕　記帳</button>
+        <button data-page="accounts">▤　帳戶</button>
+        <button data-page="assets">◈　其他資產</button>
+        <button data-page="allocation">◉　資產配置</button>
+        <button data-page="investments">⌁　投資績效</button>
+        <button data-page="budgets">◷　預算</button>
+        <button data-page="goals">◎　目標</button>
+        <button data-page="analysis">▥　分析</button>
+        <button data-page="settings">⚙　設定與匯出</button>
+      </nav>
+      <div class="account"><span id="user">使用者</span><button id="logout">登出</button></div>
+    </aside>
+    <main>
+      <header>
+        <button id="mobileMenu" aria-label="開啟導覽">☰</button>
+        <span>我的空間　/　<b id="title">首頁</b></span>
+        <button class="primary" id="add">＋ 記一筆</button>
+      </header>
+      <section id="content" tabindex="-1"></section>
+      <nav class="mobile-nav" id="mobileNav" aria-label="手機快速導覽">
+        <button data-page="dashboard">首頁</button><button data-page="transactions">記帳</button><button data-page="accounts">帳戶</button><button data-page="investments">投資</button><button data-page="settings">更多</button>
+      </nav>
+    </main>
+  </div>
+
+  <dialog id="record"><form id="entry">
+    <div class="dialog-head"><div><span class="kicker">FINANCIAL ENTRY</span><h2 id="formTitle">記一筆</h2></div><button type="button" class="close" data-close aria-label="關閉">×</button></div>
+    <div id="fields" class="fields"></div>
+    <footer><button type="button" class="secondary" data-close>取消</button><button class="primary">儲存</button></footer>
+  </form></dialog>
+  <dialog id="confirm"><p id="confirmText">確定要刪除這筆資料？</p><footer><button type="button" data-close class="secondary">取消</button><button id="delete" class="danger">刪除</button></footer></dialog>
+  <dialog id="privacyDelete"><form id="deleteAccountForm"><div class="dialog-head"><div><span class="kicker">ACCOUNT DATA</span><h2>刪除帳戶與資料</h2></div><button type="button" class="close" data-close aria-label="關閉">×</button></div><p>此操作會永久刪除你的財務資料與帳戶，需重新以 Google 驗證。請確認你已先匯出需要保留的資料。</p><label class="checkline"><input id="confirmDeleteAccount" type="checkbox" required>我了解資料刪除後無法復原</label><footer><button type="button" data-close class="secondary">取消</button><button class="danger">刪除我的帳戶與資料</button></footer></form></dialog>
+  <script src="./finance-core.js"></script>
+  <script src="./app.js"></script>
+  <script>if('serviceWorker' in navigator && location.protocol !== 'file:'){ navigator.serviceWorker.register('./service-worker.js').catch(function(e){console.warn('PWA registration failed',e)}) }</script>
+</body>
+</html>
