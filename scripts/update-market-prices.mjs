@@ -5,7 +5,7 @@ const endpoints=[
   {market:'TPEx',source:'TPEx OpenAPI',url:'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes'}
 ];
 function field(row,patterns){return Object.entries(row).find(([k])=>patterns.some(p=>p.test(k)))?.[1]}
-function dateValue(v){const s=String(v??'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const m=s.match(/^(\d{2,3})[/-](\d{1,2})[/-](\d{1,2})$/);return m?`${Number(m[1])+1911}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`:null}
+function dateValue(v){const s=String(v??'').trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const compact=s.match(/^(\d{3})(\d{2})(\d{2})$/);if(compact)return `${Number(compact[1])+1911}-${compact[2]}-${compact[3]}`;const m=s.match(/^(\d{2,3})[/-](\d{1,2})[/-](\d{1,2})$/);return m?`${Number(m[1])+1911}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`:null}
 function amount(v){const x=Number(String(v??'').replaceAll(',','').replace(/[—-]/g,''));return Number.isFinite(x)?x:null}
 const prices=[];
 for(const src of endpoints){
