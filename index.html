@@ -24,8 +24,20 @@
       <span class="kicker">PRIVATE FINANCIAL WORKSPACE</span>
       <h1>一頁看清<br>自己的財務全貌。</h1>
       <p>快速記帳、掌握資產配置，投資績效由交易紀錄計算。</p>
-      <p class="privacy-copy">登入會使用 Google 帳號識別資料；你輸入的財務紀錄用於個人財務管理，儲存在 Firebase 個人帳戶資料區，提供匯出與刪除功能。本站不處理金流、不要求網銀或券商密碼，也不提供投資建議。</p>
+      <p class="privacy-copy">登入可使用 Google 或 Email／密碼；你輸入的財務紀錄用於個人財務管理，儲存在 Firebase 個人帳戶資料區，提供匯出與刪除功能。本站不處理金流、不要求網銀或券商密碼，也不提供投資建議。</p>
       <label class="checkline privacy-consent"><input id="privacyConsent" type="checkbox">我已閱讀並同意上述個人資料蒐集與使用說明</label>
+      <div class="email-auth">
+        <label for="email">電子郵件</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <label for="password">密碼</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="至少 6 個字元">
+        <div class="auth-actions">
+          <button id="emailLogin" class="primary" disabled>電子郵件登入</button>
+          <button id="register" class="secondary" disabled>建立帳戶</button>
+        </div>
+        <button id="forgotPassword" class="auth-link" disabled>忘記密碼？寄送重設連結</button>
+      </div>
+      <div class="auth-divider"><span>或使用</span></div>
       <button id="google" class="primary auth-google" disabled>使用 Google 帳號登入</button>
       <small>正式網站：jr37222485-del.github.io/my---finance</small>
     </div>
