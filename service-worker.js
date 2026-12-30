@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wealthnote-shell-v5';
+const CACHE_NAME = 'wealthnote-shell-v6';
 const SHELL = ['./', './index.html', './style.css', './app.js', './finance-core.js', './firebase-config.js', './manifest.webmanifest', './icon.svg', './data/market-prices.json'];
 const CDN_HOSTS = new Set(['www.gstatic.com', 'cdn.jsdelivr.net']);
 self.addEventListener('install', event => {
@@ -25,3 +25,4 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+
